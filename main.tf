@@ -12,48 +12,67 @@ provider "azurerm" {
   subscription_id = "138d1de6-83b0-4009-91e0-66fc8dd96982"
 }
 
-# Task 1: Resource Group з тегом
-resource "azurerm_resource_group" "rg2" {
-  name     = "az104-rg2"
+resource "azurerm_resource_group" "rg3" {
+  name     = "az104-rg3"
   location = "East US"
-  tags = {
-    "Cost Center" = "000"
-  }
 }
 
-# Task 3: Policy — успадкування тегу
-data "azurerm_policy_definition" "inherit_tag" {
-  display_name = "Inherit a tag from the resource group if missing"
+# Task 1 & 2: disk1 і disk2 (ARM template)
+resource "azurerm_managed_disk" "disk1" {
+  name                 = "az104-disk1"
+  location             = azurerm_resource_group.rg3.location
+  resource_group_name  = azurerm_resource_group.rg3.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 32
 }
 
-resource "azurerm_resource_group_policy_assignment" "inherit_cost_center" {
-  name                 = "inherit-cost-center-tag"
-  resource_group_id    = azurerm_resource_group.rg2.id
-  policy_definition_id = data.azurerm_policy_definition.inherit_tag.id
-  display_name         = "Inherit the Cost Center tag and its value 000 from the resource group if missing"
-  description          = "Inherit the Cost Center tag and its value 000 from the resource group if missing"
-  location             = "eastus"
-
-  identity {
-    type = "SystemAssigned"
-  }
-
-  parameters = jsonencode({
-    tagName = { value = "Cost Center" }
-  })
+resource "azurerm_managed_disk" "disk2" {
+  name                 = "az104-disk2"
+  location             = azurerm_resource_group.rg3.location
+  resource_group_name  = azurerm_resource_group.rg3.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 32
 }
 
-resource "azurerm_resource_group_policy_remediation" "remediate_cost_center" {
-  name                 = "remediate-cost-center"
-  resource_group_id    = azurerm_resource_group.rg2.id
-  policy_assignment_id = azurerm_resource_group_policy_assignment.inherit_cost_center.id
-  policy_definition_id = data.azurerm_policy_definition.inherit_tag.id
+# Task 3: disk3 (PowerShell)
+resource "azurerm_managed_disk" "disk3" {
+  name                 = "az104-disk3"
+  location             = azurerm_resource_group.rg3.location
+  resource_group_name  = azurerm_resource_group.rg3.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 32
 }
 
-# Task 4: Resource Lock
-resource "azurerm_management_lock" "rg_lock" {
-  name       = "rg-lock"
-  scope      = azurerm_resource_group.rg2.id
-  lock_level = "CanNotDelete"
-  notes      = "Locked to prevent accidental deletion"
+# Task 4: disk4 (CLI)
+resource "azurerm_managed_disk" "disk4" {
+  name                 = "az104-disk4"
+  location             = azurerm_resource_group.rg3.location
+  resource_group_name  = azurerm_resource_group.rg3.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 32
+}
+
+# Task 5: disk5 (Bicep) 
+resource "azurerm_managed_disk" "disk5" {
+  name                 = "az104-disk5"
+  location             = azurerm_resource_group.rg3.location
+  resource_group_name  = azurerm_resource_group.rg3.name
+  storage_account_type = "StandardSSD_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 32
+}
+
+output "disk_names" {
+  value = [
+    azurerm_managed_disk.disk1.name,
+    azurerm_managed_disk.disk2.name,
+    azurerm_managed_disk.disk3.name,
+    azurerm_managed_disk.disk4.name,
+    azurerm_managed_disk.disk5.name,
+  ]
+  description = "Список створених дисків"
 }
